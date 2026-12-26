@@ -1,0 +1,518 @@
+@import "tailwindcss";
+body {
+  background: #fffaf1;
+  color: #302044;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.wrap {
+  width: min(1180px, 92%);
+  margin: auto;
+}
+header {
+  background: #fffdf8;
+  border-bottom: 1px solid #ebe3d9;
+}
+header .wrap {
+  height: 84px;
+}
+button,
+nav,
+label,
+form,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button,
+label {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.18s;
+}
+button:hover {
+  color: #7844cb;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.logo {
+  font: bold 32px Georgia;
+  letter-spacing: -1.6px;
+  color: #51298c;
+}
+.logo svg {
+  width: 39px;
+  height: 39px;
+  fill: #aa86ef;
+  stroke: #643cac;
+}
+nav {
+  gap: clamp(14px, 2.3vw, 36px);
+}
+.active {
+  background: #f0e7ff;
+  color: #6738b0;
+  padding: 10px 16px;
+  border-radius: 24px;
+}
+.more svg:last-child {
+  display: none;
+}
+label,
+.control {
+  position: relative;
+  border: 1px solid #ded5cf;
+  border-radius: 30px;
+  padding: 10px 14px;
+}
+label svg:last-of-type,
+.more svg {
+  width: 15px;
+}
+select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+label:focus-within,
+form:focus-within {
+  outline: 2px solid #7954b5;
+}
+.avatar {
+  background: #ffe4c3;
+  width: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+img {
+  mix-blend-mode: multiply;
+}
+.hero {
+  position: relative;
+  margin: 30px 0 0;
+  background: #ece4ff;
+  border-radius: 32px;
+  min-height: 330px;
+  display: flex;
+  align-items: center;
+}
+.art {
+  position: absolute;
+  right: 2%;
+  height: 100%;
+  width: 46%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+.intro {
+  position: relative;
+  width: 55%;
+  padding: 48px 0 48px 5%;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  font-weight: bold;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(36px, 4.1vw, 56px);
+}
+em {
+  color: #7141b8;
+  font-style: normal;
+}
+.intro p {
+  font-size: 20px;
+  margin: 13px 0 28px;
+}
+form {
+  position: relative;
+  background: white;
+  max-width: 510px;
+  padding: 7px 8px 7px 22px;
+  border-radius: 40px;
+  color: #65577b;
+  box-shadow: 0 5px 14px #49218510;
+  gap: 13px;
+}
+input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+}
+.submit,
+.primary {
+  background: #683ab1;
+  color: white;
+  border-radius: 30px;
+  padding: 12px 21px;
+}
+.submit {
+  padding: 14px;
+}
+.submit:hover,
+.primary:hover {
+  color: white;
+  background: #512593;
+}
+.popover {
+  position: absolute;
+  top: 108%;
+  left: 0;
+  background: white;
+  min-width: 200px;
+  padding: 15px;
+  border-radius: 18px;
+  z-index: 10;
+  box-shadow: 0 6px 30px #30134826;
+}
+.popover button {
+  padding: 7px;
+  width: 100%;
+}
+h2 {
+  font-size: 31px;
+  margin: 34px 0 17px;
+}
+article,
+dialog {
+  border: 1px solid #ebdfd3;
+  background: #fffefa;
+  border-radius: 24px;
+  padding: 20px;
+}
+.course,
+.tutor {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  min-height: 216px;
+}
+.yarn {
+  background: #f4ebff;
+  border-radius: 18px;
+  width: 36%;
+  display: grid;
+  place-items: center;
+}
+.yarn img {
+  width: 174px;
+}
+small {
+  color: #75449e;
+  background: #f1e9fc;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+h3 {
+  font-size: 28px;
+  margin: 10px 0 5px;
+}
+article p,
+dialog p {
+  color: #635972;
+  margin-bottom: 17px;
+}
+.primary svg {
+  width: 16px;
+}
+.tutor {
+  background: #e0efe3;
+  border-color: #d2e5d7;
+  padding: 24px 7%;
+  gap: 0;
+  color: #244938;
+}
+.tutor img {
+  width: 40%;
+}
+.tutor h3 {
+  margin-top: 0;
+}
+.tutor button {
+  background: white;
+  padding: 11px 16px;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.tile {
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 22px;
+  font-size: 18px;
+}
+.tile img {
+  width: 116px;
+}
+footer {
+  padding: 40px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+dialog {
+  margin: auto;
+  width: min(90%, 430px);
+  padding: 30px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #23113866;
+}
+.lesson {
+  max-width: 800px;
+  margin: 34px auto;
+}
+.lesson article {
+  margin: 20px 0;
+  padding: 5%;
+}
+.lesson h1 {
+  font-size: 38px;
+  margin: 22px 0;
+  line-height: 1.45;
+}
+.step {
+  display: flex;
+  gap: 16px;
+  font-size: 19px;
+  line-height: 1.8;
+}
+.step b {
+  background: #efe5ff;
+  border-radius: 50%;
+  min-width: 34px;
+  height: 34px;
+  text-align: center;
+}
+.control {
+  padding: 12px;
+}
+@media (max-width: 1060px) {
+  nav,
+  .more span,
+  .more svg:first-of-type {
+    display: none;
+  }
+  .more svg:last-child {
+    display: block;
+    width: 23px;
+  }
+  .more {
+    order: 3;
+  }
+  header .popover {
+    right: 0;
+    left: auto;
+  }
+  .intro p {
+    font-size: 17px;
+  }
+  .course,
+  .tutor {
+    min-height: 235px;
+  }
+  .tutor img {
+    width: 31%;
+  }
+}
+@media (max-width: 767px) {
+  header .wrap {
+    height: 68px;
+  }
+  .logo {
+    font-size: 24px;
+    gap: 3px;
+  }
+  .logo svg {
+    width: 28px;
+  }
+  .avatar {
+    display: none;
+  }
+  label {
+    font-size: 13px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .hero {
+    margin-top: 16px;
+    display: block;
+  }
+  .intro {
+    width: 100%;
+    padding: 28px 5% 10px;
+    text-align: center;
+  }
+  .intro p {
+    font-size: 15px;
+    margin: 9px 0 16px;
+  }
+  form {
+    font-size: 14px;
+    gap: 7px;
+    padding-left: 13px;
+    margin: auto;
+  }
+  .submit {
+    padding: 10px;
+  }
+  .art {
+    position: relative;
+    width: 100%;
+    right: auto;
+    height: 215px;
+    border-radius: 30px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  h2 {
+    font-size: 26px;
+    margin: 24px 0 12px;
+  }
+  h3 {
+    font-size: 22px;
+  }
+  .course,
+  .tutor {
+    padding: 14px;
+    min-height: 180px;
+    gap: 4%;
+  }
+  .course p {
+    font-size: 14px;
+  }
+  .primary {
+    font-size: 14px;
+    padding: 11px 15px;
+  }
+  .tutor {
+    justify-content: space-around;
+  }
+  .tutor img {
+    width: 110px;
+  }
+  .grid section + section h2 {
+    margin-top: 0;
+  }
+  .lesson h1 {
+    font-size: 28px;
+  }
+  .step {
+    font-size: 17px;
+  }
+}
+
+.lesson {
+  margin: 15px auto;
+}
+.lesson article {
+  padding: 20px 5%;
+  margin: 10px 0;
+}
+.lesson h1 {
+  margin: 6px 0;
+  font-size: clamp(23px, 4vw, 33px);
+}
+.lesson h3 {
+  font-size: 23px;
+  line-height: 1.5;
+}
+.diagram {
+  background: #f3edff;
+  border-radius: 18px;
+  width: 100%;
+  max-height: 238px;
+}
+.segment {
+  flex: 1;
+  padding: 6px 0;
+}
+.segment span {
+  width: 100%;
+  height: 7px;
+  border-radius: 10px;
+}
+.segment[aria-current] span {
+  box-shadow: 0 0 0 3px #d4b9ff;
+}
+.instruction,
+.hint {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.hint {
+  background: #e0efe3;
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.diagram {
+  height: auto;
+  aspect-ratio: 600/235;
+}
+.account {
+  max-width: 530px;
+}
+.account form,
+.account label {
+  display: grid;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  border: none;
+  outline: none;
+  max-width: none;
+}
+.account input,
+.account select {
+  position: static;
+  opacity: 1;
+  border: 1px solid #d5c8e5;
+  border-radius: 12px;
+  padding: 12px;
+  background: white;
+  font-weight: 400;
+  width: 100%;
+}
+.account input:focus,
+.account select:focus {
+  outline: 2px solid #7744be;
+}
+.account a,
+footer a {
+  text-decoration: underline;
+  color: #623fa0;
+}
+.intro em {
+  overflow-wrap: anywhere;
+}
