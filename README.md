@@ -21,24 +21,6 @@ Choose **తెలుగు**, **हिन्दी**, **தமிழ்** or **
 
 Navigation is in English. The homepage uses a demo learner for guests. Other skill cards, Skill Swap and Project Hub are previews. Live peer matching, collaborative submissions and conversational tutoring are planned.
 
-## Run locally
-
-Use Node.js 24 and npm. The project uses Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide and Supabase.
-
-1. Clone the repository, open its root directory and run `npm ci`.
-2. Create `.env.local` in the root. Fill in only the services you need. Leave existing local credentials in place.
-
-   ```dotenv
-   SARVAM_API_KEY=
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-   NEXT_PUBLIC_GOOGLE_ENABLED=false
-   ```
-
-3. Run `npm run dev -- --hostname localhost` and open [Pravinya](http://localhost:3000). Restart after changing environment variables.
-
-The visual lesson and practice work without credentials. Audio requires Sarvam access. Accounts and progress sync require Supabase. All environment files are ignored by Git. Never put private keys in variables prefixed with `NEXT_PUBLIC_`.
-
 ## Sarvam Bulbul voice guidance
 
 The [speech route](app/api/speech/route.ts) uses [Bulbul v4 Flash](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) with the default voice. Set `SARVAM_API_KEY` on the server. The browser posts a language code and an optional zero-based step to `/api/speech`.
