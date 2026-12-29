@@ -1,0 +1,157 @@
+.path,
+.studio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.path button {
+  background: #f4edff;
+  color: #623f97;
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.path button[aria-current] {
+  background: #643ba5;
+  color: white;
+}
+.instrument,
+.studio {
+  background: #fff0dd;
+  border-radius: 18px;
+  width: 100%;
+  height: auto;
+}
+.instrument {
+  max-height: 270px;
+  font: bold 19px Georgia;
+}
+.studio {
+  padding: 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.neck {
+  flex: 0 1 312px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.nut,
+.wire {
+  display: grid;
+  grid-template-columns: 32px repeat(6, 1fr);
+  align-items: center;
+}
+.nut > div {
+  border-bottom: 6px solid #482741;
+  line-height: 20px;
+}
+.nut .lit {
+  background: #703bbe;
+  border-radius: 10px 10px 0 0;
+  color: white;
+}
+.wire > div,
+.wire button {
+  background: #ffda9f;
+  height: 49px;
+  border-bottom: 3px solid #a86338;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.wire button:hover,
+.wire button:focus-visible {
+  background: #fbc381;
+  outline: 2px solid #683ab1;
+  z-index: 1;
+}
+.wire i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #633f39;
+}
+.wire b {
+  position: absolute;
+  background: #6535ac;
+  color: white;
+  border-radius: 50%;
+  width: 30px;
+  line-height: 30px;
+  bottom: 3px;
+  box-shadow: 0 0 0 2px white;
+}
+.guide {
+  flex: 1 1 185px;
+  max-width: 310px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.guide strong {
+  font: bold 21px Georgia;
+}
+.guide [role="status"] {
+  color: #623585;
+}
+@media (max-width: 520px) {
+  .studio {
+    padding: 9px;
+    gap: 8px;
+  }
+  .neck {
+    font-size: 12px;
+  }
+  .guide {
+    text-align: center;
+  }
+  .guide .flex {
+    justify-content: center;
+  }
+  .path button {
+    font-size: 12px;
+  }
+  .path {
+    gap: 4px;
+  }
+  .wire button {
+    min-width: 0;
+  }
+}
+
+.guitarResume {
+  width: 100%;
+  border-radius: 18px;
+  background: #ffead6;
+  color: #562d66;
+  padding: 5px 16px;
+  margin-top: 10px;
+  gap: 14px;
+}
+.guitarResume svg {
+  margin-left: auto;
+}
+.stringSounds {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+  color: #605370;
+  font-size: 13px;
+}
+.stringSounds button {
+  font-size: 14px;
+  background: #e1f0e6;
+  padding: 7px 10px;
+  border-radius: 18px;
+  color: #244938;
+}
+.stringSounds button:hover,
+.stringSounds .lit {
+  background: #34644a;
+  color: white;
+}

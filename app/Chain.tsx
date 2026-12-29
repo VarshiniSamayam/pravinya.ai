@@ -165,7 +165,7 @@ export function Chain({
   onStep,
 }: {
   lang: Lang;
-  finish: () => void;
+  finish: (score: number) => void;
   initial: number;
   onStep: (n: number) => void;
 }) {

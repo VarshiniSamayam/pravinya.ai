@@ -516,3 +516,161 @@ footer a {
 .intro em {
   overflow-wrap: anywhere;
 }
+.tara {
+  width: min(540px, 94vw);
+  padding: 22px;
+  max-height: 94dvh;
+}
+.tara h3 {
+  margin: 0;
+}
+.tara form {
+  padding: 8px 12px;
+  margin: 12px 0;
+  border: 1px solid #cab9dc;
+}
+.tara button {
+  font-size: 14px;
+}
+.thread {
+  overflow: auto;
+  max-height: 42dvh;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.thread .bubble {
+  margin-left: 12%;
+  background: #f0e7fd;
+  border-radius: 16px;
+  padding: 10px 16px;
+}
+.ask {
+  margin: -28px 0 8px auto;
+  color: #623796;
+}
+[role="alert"] {
+  color: #953624;
+}
+.photo {
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+}
+.tile {
+  min-width: 0;
+  font-size: clamp(12px, 3.2vw, 18px);
+  padding: 10px 3px;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+.shortcuts button {
+  min-width: 0;
+  border-radius: 20px;
+  padding: 10px 14px;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.shortcuts img {
+  width: 48px;
+}
+.shortcuts svg {
+  margin-left: auto;
+}
+.member {
+  overflow-wrap: anywhere;
+  padding-bottom: 60px;
+}
+.member a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.member form {
+  border: 1px solid #decdeb;
+  margin: 15px 0;
+  max-width: none;
+  flex-wrap: wrap;
+}
+.member form input {
+  min-width: 110px;
+}
+.member .createProject {
+  display: grid;
+  border-radius: 20px;
+  padding: 18px;
+}
+.member textarea,
+.member .createProject input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dccdf2;
+  border-radius: 10px;
+}
+.member summary {
+  font-weight: 600;
+  cursor: pointer;
+  background: #e9e0fd;
+  padding: 14px 20px;
+  border-radius: 16px;
+}
+.member .task {
+  border: none;
+  padding: 8px 0;
+}
+.member .task input {
+  flex: none;
+  accent-color: #683ab1;
+  width: 19px;
+  height: 19px;
+}
+.member .messages {
+  max-height: 320px;
+  overflow: auto;
+}
+.member .messages p {
+  background: #f4edf9;
+  padding: 10px;
+  border-radius: 15px;
+}
+@media (max-width: 900px) {
+  .shortcuts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .shortcuts button {
+    font-size: 14px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .shortcuts img {
+    width: 34px;
+  }
+}
+@media (max-width: 520px) {
+  .shortcuts svg {
+    display: none;
+  }
+  .lesson .ask {
+    margin: 4px 0;
+  }
+  .lesson:has(.ask) > .ask {
+    display: inline-flex;
+  }
+  .member img {
+    width: 60px;
+  }
+  .member .logo {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

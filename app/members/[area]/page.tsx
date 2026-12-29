@@ -1,3 +1,5 @@
+import { Projects } from "../Projects";
+import { Swap } from "../Swap";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -25,18 +27,22 @@ export default async function Members({
     .maybeSingle();
   if (!data) redirect("/account");
   return (
-    <main className="lesson wrap">
-      <a href="/">← Pravinya</a>
-      <article>
-        <small>Member preview · {data.display_name}</small>
-        <h1>{area === "swap" ? "Skill Swap" : "Project Hub"}</h1>
-        <p>
-          {area === "swap"
-            ? "Demo match · Asha teaches photography and wants to learn crochet. Exchange requests are planned."
-            : "Planned project · Make a granny square blanket together. Collaboration is coming soon."}
-        </p>
-        <a href="/account">My profile</a>
-      </article>
+    <main className="lesson wrap member">
+      <div className="flex items-center gap-4 flex-wrap mb-5">
+        <a href="/" className="logo">
+          ← Pravinya
+        </a>
+        <a href="/members/swap">Skill Swap</a>
+        <a href="/members/projects">Project Hub</a>
+        <a href="/account">Profile</a>
+      </div>
+      <img
+        width="95"
+        alt=""
+        className="float-right"
+        src={area === "swap" ? "/7.webp" : "/5.webp"}
+      />
+      {area === "swap" ? <Swap uid={user.id} /> : <Projects uid={user.id} />}
     </main>
   );
 }

@@ -27,15 +27,25 @@ import {
 import { lessons, type Lang } from "./data";
 
 import { client } from "./db";
+import { Tara } from "./Tara";
 import { Chain } from "./Chain";
-const skills = [
-  "Crochet",
-  "Guitar",
-  "Photography",
-  "Coding",
-  "Cooking",
-  "Mathematics",
-];
+import { Guitar } from "./Guitar";
+import { Photo } from "./Photo";
+type Course = "chain" | "guitar" | "photo";
+const dateKey = (d = 0) =>
+  new Date(Date.now() + 19800000 - 86400000 * d).toISOString().slice(0, 10);
+function streak(days: string[]) {
+  const today = days.includes(dateKey()) ? 0 : 1;
+  let count = 0;
+  while (days.includes(dateKey(today + count))) count++;
+  return count;
+}
+const courses = {
+  photo: { label: "Photography", last: 3 },
+  chain: { label: "Crochet", last: 3 },
+  guitar: { label: "Guitar", last: 6 },
+};
+const skills = ["Crochet", "Guitar", "Photography"];
 const colors = [
   "#eee6ff",
   "#ffead6",
@@ -44,6 +54,44 @@ const colors = [
   "#ffe3df",
   "#fff2cc",
 ];
+const actions = {
+  "en-IN": [
+    "Learn",
+    "Practice",
+    "Skill Swap",
+    "Collaborate",
+    "Ask Tara",
+    "Back home",
+    "Explore skills",
+  ],
+  "te-IN": [
+    "నేర్చుకోండి",
+    "సాధన",
+    "నైపుణ్య మార్పిడి",
+    "కలిసి చేయండి",
+    "తారను అడగండి",
+    "హోమ్",
+    "నైపుణ్యాలు",
+  ],
+  "hi-IN": [
+    "सीखें",
+    "अभ्यास",
+    "हुनर बदलें",
+    "साथ बनाएँ",
+    "तारा से पूछें",
+    "होम",
+    "हुनर खोजें",
+  ],
+  "ta-IN": [
+    "கற்க",
+    "பயிற்சி",
+    "திறன் பரிமாற்றம்",
+    "இணைந்து செய்",
+    "தாராவிடம் கேளுங்கள்",
+    "முகப்பு",
+    "திறன்கள்",
+  ],
+};
 const links = [
   "Home",
   "Explore Skills",
@@ -54,32 +102,38 @@ const links = [
   "Project Hub",
   "Profile",
 ];
-const previews = [
-  "",
-  "",
-  "",
-  "Demo match · Asha teaches photography and wants to learn crochet. Exchange requests are planned.",
-  "Listen to your crochet lesson in four languages. Live questions are planned.",
-  "Coming soon · Arrange the steps of a chain stitch.",
-  "Planned project · Make a granny square blanket together.",
-  "Varsha · Demo learner. Progress is saved on this device.",
-];
+
 export default function Home() {
+  const [days, setDays] = useState<string[]>([]),
+    [scores, score] = useState<Record<string, number>>({}),
+    [stats, enable] = useState(false);
+  const [tara, ask] = useState(false);
   const [lang, set] = useState<Lang>("en-IN"),
-    [lesson, open] = useState(false),
+    [lesson, open] = useState<Course | null>(null),
     [menu, toggle] = useState(false),
     [query, type] = useState(""),
     [modal, show] = useState(""),
-    [done, mark] = useState(false),
     [voice, status] = useState("");
   const [person, identify] = useState(""),
     [uid, user] = useState(""),
-    [step, position] = useState(0),
+    [records, update] = useState({
+      photo: { step: 0, completed: false },
+      chain: { step: 0, completed: false },
+      guitar: { step: 0, completed: false },
+    }),
+    [ready, loaded] = useState(false),
     [notice, note] = useState("");
+  const active = lesson ?? "chain";
+  const CoursePlayer =
+    active === "chain" ? Chain : active === "photo" ? Photo : Guitar;
+  const { step, completed: done } = records[active];
   const writes = useRef(Promise.resolve());
   useEffect(() => {
     const db = client();
-    if (!db) return;
+    if (!db) {
+      loaded(true);
+      return;
+    }
     let live = true;
     const {
       data: { subscription },
@@ -100,10 +154,9 @@ export default function Home() {
           .maybeSingle(),
         db
           .from("lesson_progress")
-          .select("step,completed")
+          .select("*")
           .eq("user_id", u.id)
-          .eq("lesson_id", "chain")
-          .maybeSingle(),
+          .in("lesson_id", ["chain", "guitar", "photo"]),
       ]);
       if (!live) return;
       if (profile.error || progress.error)
@@ -117,25 +170,61 @@ export default function Home() {
       user(u.id);
       identify(profile.data.display_name);
       set(profile.data.language);
-      if (progress.data) {
-        mark(progress.data.completed);
-        position(Math.min(progress.data.step, 3));
+      score(
+        Object.fromEntries(
+          (progress.data ?? [])
+            .filter((r) => r.last_score != null)
+            .map((r) => [r.lesson_id, r.last_score]),
+        ),
+      );
+      const activity = await db
+        .from("learning_days")
+        .select("day")
+        .eq("user_id", u.id)
+        .order("day", { ascending: false });
+      if (!live) return;
+      if (!activity.error) {
+        enable(true);
+        setDays(activity.data.map((r) => r.day));
       }
+      update((old) => {
+        const restored = { ...old };
+        for (const row of progress.data ?? []) {
+          const id = row.lesson_id as Course;
+          restored[id] = {
+            step: Math.min(row.step, courses[id].last),
+            completed: row.completed,
+          };
+        }
+        return restored;
+      });
     }
-    restore().catch((e) => note(e.message));
+    restore()
+      .catch((e) => note(e.message))
+      .finally(() => {
+        if (live) loaded(true);
+      });
     return () => {
       live = false;
       subscription.unsubscribe();
     };
   }, []);
-  function save(n: number, completed = done) {
-    position(n);
+  function save(n: number, completed = done, result?: number) {
+    if (result !== undefined) score((old) => ({ ...old, [active]: result }));
+    setDays((old) => [dateKey(), ...old.filter((d) => d !== dateKey())]);
+    update((old) => ({ ...old, [active]: { step: n, completed } }));
     if (!uid) return;
     writes.current = writes.current
       .then(async () => {
         const { error } = await client()!
           .from("lesson_progress")
-          .upsert({ user_id: uid, lesson_id: "chain", step: n, completed });
+          .upsert({
+            user_id: uid,
+            lesson_id: active,
+            step: n,
+            completed,
+            ...(stats && result !== undefined ? { last_score: result } : {}),
+          });
         if (error) throw error;
         note("");
       })
@@ -160,7 +249,15 @@ export default function Home() {
     const l = localStorage.language;
     if (l && Object.hasOwn(lessons, l)) set(l);
     function sync() {
-      open(location.hash === "#crochet");
+      open(
+        location.hash === "#photography"
+          ? "photo"
+          : location.hash === "#crochet"
+            ? "chain"
+            : location.hash === "#guitar"
+              ? "guitar"
+              : null,
+      );
       window.scrollTo(0, 0);
     }
     sync();
@@ -178,18 +275,28 @@ export default function Home() {
       );
       return;
     }
-    if (name === "Play & Practice") {
-      position(3);
-      name = "Crochet";
-    }
     toggle(false);
     dialog.current?.close();
-    if (name === "Crochet" || name === "AI Learning Partner") {
+    if (name === "AI Learning Partner") {
+      document.querySelectorAll("audio").forEach((a) => a.pause());
+      ask(true);
+      return;
+    }
+    if (name === "Photography") {
+      location.hash = "photography";
+      return;
+    }
+    if (name === "Guitar") {
+      location.hash = "guitar";
+      return;
+    }
+    if (name === "Crochet") {
       location.hash = "crochet";
       return;
     }
     if (name === "Home" || name === "Explore Skills") {
       location.hash = name === "Home" ? "home" : "skills";
+      if (name === "Explore Skills") type("");
       setTimeout(
         () =>
           document
@@ -229,6 +336,7 @@ export default function Home() {
     s.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const data = lessons[lang];
+  const labels = actions[lang];
   return (
     <div id="home">
       <header>
@@ -305,20 +413,27 @@ export default function Home() {
             className="lesson"
           >
             <button onClick={() => go("Home")}>
-              <ArrowLeft /> Back home
+              <ArrowLeft /> {labels[5]}
             </button>
-            <Chain
-              key={uid + ":" + step}
-              lang={lang}
-              initial={step}
-              onStep={save}
-              finish={() => {
-                save(0, true);
-                mark(true);
-                go("Home");
-              }}
-            />
-            {!uid && (
+            <button className="ask" onClick={() => go("AI Learning Partner")}>
+              <img src="/6.webp" width="34" alt="" /> {labels[4]}
+            </button>
+            {ready ? (
+              <CoursePlayer
+                key={uid + active + step}
+                lang={lang}
+                initial={step}
+                onStep={save}
+                finish={(result) => {
+                  save(0, true, result);
+
+                  go("Home");
+                }}
+              />
+            ) : (
+              <p role="status">Loading progress…</p>
+            )}
+            {ready && !uid && (
               <p>
                 Guest session ·{" "}
                 <a href="/account" className="underline">
@@ -338,7 +453,7 @@ export default function Home() {
               />
               <div className="intro">
                 <h1>
-                  Welcome back, <em>{person || "Varsha"}!</em>
+                  Welcome back, <em>{person || "learner"}!</em>
                 </h1>
                 <p>Learn what you love. Teach what you know.</p>
                 <form
@@ -395,6 +510,26 @@ export default function Home() {
                 <div role="status">{voice}</div>
               </div>
             </section>
+            <div className="shortcuts" lang={lang}>
+              {[
+                "Explore Skills",
+                "Play & Practice",
+                "Skill Swap",
+                "Project Hub",
+              ].map((name, i) => (
+                <motion.button
+                  key={name}
+                  disabled={!ready}
+                  whileHover={{ y: -3 }}
+                  style={{ background: colors[i] }}
+                  onClick={() => go(name)}
+                >
+                  <img src={"/" + [7, 5, 0, 2][i] + ".webp"} alt="" />
+                  {labels[i]}
+                  <ArrowRight />
+                </motion.button>
+              ))}
+            </div>
             <div className="grid md:grid-cols-[1.65fr_1fr] gap-6">
               <section>
                 <h2>Continue learning</h2>
@@ -406,22 +541,33 @@ export default function Home() {
                     <small>Beginner</small>
                     <h3>Crochet basics</h3>
                     <p>Lesson 1 · Your first chain stitch</p>
-                    <button className="primary" onClick={() => go("Crochet")}>
+                    <button
+                      className="primary"
+                      disabled={!ready}
+                      onClick={() => go("Crochet")}
+                    >
                       <Play fill="currentColor" />
-                      {done ? "Review" : "Continue"} lesson
+                      {records.chain.completed ? "Review" : "Continue"} lesson
                     </button>
                   </div>
                 </article>
+                {(records.guitar.step > 0 || records.guitar.completed) && (
+                  <button className="guitarResume" onClick={() => go("Guitar")}>
+                    <img src="/1.webp" alt="" width="56" />
+                    {records.guitar.completed ? "Review" : "Resume"} guitar ·
+                    Step {records.guitar.step + 1} of 7 <ArrowRight />
+                  </button>
+                )}
               </section>
               <section>
                 <h2>AI learning partner</h2>
                 <article className="tutor">
                   <div>
                     <h3>Meet Tara!</h3>
-                    <p>Listen to your lesson in your language.</p>
-                    <button onClick={() => go("Crochet")}>
+                    <p>Ask a question or get a simpler explanation.</p>
+                    <button onClick={() => go("AI Learning Partner")}>
                       <Headphones />
-                      Listen to AI Tutor
+                      {labels[4]}
                     </button>
                   </div>
                   <motion.img
@@ -432,9 +578,19 @@ export default function Home() {
                 </article>
               </section>
             </div>
+            {(records.photo.step > 0 || records.photo.completed) && (
+              <button
+                className="guitarResume"
+                onClick={() => go("Photography")}
+              >
+                <img width="52" alt="" src="/2.webp" />
+                {records.photo.completed ? "Review" : "Resume"} photography ·
+                Step {records.photo.step + 1} of 4 <ArrowRight />
+              </button>
+            )}
             <section id="skills">
-              <h2>Explore skills</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              <h2>{labels[6]}</h2>
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 {matches.map((s) => {
                   const i = skills.indexOf(s);
                   return (
@@ -443,6 +599,7 @@ export default function Home() {
                       key={s}
                       style={{ background: colors[i] }}
                       className="tile"
+                      disabled={!ready}
                       onClick={() => go(s)}
                     >
                       <img src={"/" + i + ".webp"} alt="" />
@@ -453,7 +610,7 @@ export default function Home() {
               </div>
             </section>
             <footer>
-              {person || "Demo profile · Varsha"}{" "}
+              {person || "Guest learner"}{" "}
               <a href="/account">{uid ? "My profile" : "Sign in"}</a>{" "}
               {links.slice(2, 7).map((s) => (
                 <button key={s} onClick={() => go(s)}>
@@ -464,6 +621,14 @@ export default function Home() {
           </>
         )}
       </main>
+      {tara && (
+        <Tara
+          course={active}
+          step={step}
+          lang={lang}
+          close={() => ask(false)}
+        />
+      )}
       <dialog ref={dialog}>
         <button
           className="float-right"
@@ -473,16 +638,46 @@ export default function Home() {
           <X />
         </button>
         <h3>{modal}</h3>
-        <p>
-          {modal === "My Journey"
-            ? "Discover → Learn → Practice → Collaborate → Master. Crochet lesson 1 " +
-              (done ? "complete." : "ready.")
-            : previews[links.indexOf(modal)] ||
-              "Coming soon. Crochet is available now."}
-        </p>
-        <button className="primary" onClick={() => go("Crochet")}>
-          Open crochet <ArrowRight />
-        </button>
+        {modal === "My Journey" && (
+          <div className="hint">
+            {streak(days)} day streak ·{" "}
+            {Object.values(records).filter((r) => r.completed).length}/3
+            complete
+            {Object.values(records).some((r) => r.completed) && (
+              <p>★ First finish</p>
+            )}
+            {Object.values(scores).includes(100) && <p>★ Perfect practice</p>}
+            {uid && !stats && (
+              <p>Apply the activity migration to sync scores and study days.</p>
+            )}
+          </div>
+        )}
+        {(["chain", "guitar", "photo"] as const).map((id) => (
+          <button
+            key={id}
+            className="primary mt-3"
+            onClick={() => {
+              if (modal === "Play & Practice")
+                update((old) => ({
+                  ...old,
+                  [id]: { ...old[id], step: courses[id].last },
+                }));
+              go(courses[id].label);
+            }}
+          >
+            {courses[id].label}{" "}
+            {scores[id] != null ? "· " + scores[id] + "/100" : ""} ·{" "}
+            {modal === "Play & Practice"
+              ? "Practice"
+              : records[id].completed
+                ? "Completed · Review"
+                : "Step " +
+                  (records[id].step + 1) +
+                  " of " +
+                  (courses[id].last + 1)}{" "}
+            <ArrowRight />
+          </button>
+        ))}
       </dialog>
     </div>
   );

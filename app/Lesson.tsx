@@ -16,18 +16,37 @@ type Props = {
   lang: Lang;
   steps: { text: string; name: string; hint: string }[];
   Visual: ComponentType<{ step: number; time: number }>;
-  choices: string[];
-  answer: number;
-  question: string;
-  explanation: string;
+  course?: "guitar" | "chain" | "photo";
+  exercise?: React.ReactNode;
   initial: number;
   onStep: (n: number) => void;
-  finish: () => void;
+  finish: (score: number) => void;
   endpoint?: string;
-};
+} & (
+  | {
+      Practice?: never;
+      choices: string[];
+      answer: number;
+      question: string;
+      explanation: string;
+    }
+  | {
+      Practice: ComponentType<{
+        lang: Lang;
+        pass: () => void;
+        missed: () => void;
+      }>;
+      choices?: never;
+      answer?: never;
+      question?: never;
+      explanation?: never;
+    }
+);
 export function Lesson(p: Props) {
   const [i, set] = useState(p.initial),
     [choice, pick] = useState(-1);
+  const [score, points] = useState(100);
+  const missed = () => points((n) => Math.max(0, n - 10));
   const total = p.steps.length,
     step = p.steps[i];
   function move(n: number) {
@@ -57,18 +76,38 @@ export function Lesson(p: Props) {
           </button>
         ))}
       </div>
+      {p.course && p.course !== "chain" && (
+        <div className="path">
+          {p.steps.map((s, n) => (
+            <button
+              key={n}
+              lang={p.lang}
+              aria-current={i === n ? "step" : undefined}
+              onClick={() => move(n)}
+            >
+              {n + 1} {s.name}
+            </button>
+          ))}
+        </div>
+      )}
       {step ? (
         <Frame key={i + p.lang} {...p} index={i} />
+      ) : p.Practice ? (
+        <p.Practice lang={p.lang} missed={missed} pass={() => pick(1)} />
       ) : (
         <div>
           <small>Practice</small>
+          {p.exercise}
           <h3 lang={p.lang}>{p.question}</h3>
           <div className="flex gap-4 my-5">
             {p.choices.map((s, n) => (
               <button
                 className={choice === n ? "primary" : "control"}
                 key={s}
-                onClick={() => pick(n)}
+                onClick={() => {
+                  if (n !== p.answer) missed();
+                  pick(n);
+                }}
               >
                 {s}
               </button>
@@ -81,6 +120,9 @@ export function Lesson(p: Props) {
             </div>
           )}
         </div>
+      )}
+      {!step && (
+        <div className="hint">Score · {score}/100 · −10 per mistake</div>
       )}
       <div className="flex justify-between mt-5 pt-4 border-t border-purple-100">
         <button disabled={!i} onClick={() => move(i - 1)}>
@@ -95,8 +137,8 @@ export function Lesson(p: Props) {
         ) : (
           <button
             className="primary"
-            disabled={choice !== p.answer}
-            onClick={p.finish}
+            disabled={choice !== (p.Practice ? 1 : p.answer)}
+            onClick={() => p.finish(score)}
           >
             Finish lesson
           </button>
@@ -110,6 +152,7 @@ function Frame({
   index,
   steps,
   Visual,
+  course,
   endpoint = "/api/speech",
 }: Props & { index: number }) {
   const ref = useRef<HTMLAudioElement>(null);
@@ -158,7 +201,7 @@ function Frame({
         const r = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language: lang, step: index }),
+          body: JSON.stringify({ language: lang, step: index, course }),
         });
         if (!r.ok) throw Error((await r.json()).message);
         const blob = await r.blob();
@@ -178,6 +221,14 @@ function Frame({
     <div>
       <audio
         ref={ref}
+        onPause={() => {
+          if (
+            mode === "playing" &&
+            !ref.current?.ended &&
+            ref.current?.currentTime
+          )
+            state("paused");
+        }}
         onEnded={() => {
           tick(1);
           state("ended");

@@ -1,9 +1,18 @@
+import { limit } from "../limit";
+import { photo } from "../../photoData";
+import { guitar } from "../../guitarData";
 import { lessons, type Lang } from "../../data";
 const error = (message: string, status: number) =>
   Response.json({ message }, { status });
 const cache = new Map<string, Blob>();
 const pending = new Map<string, Promise<Blob>>();
-async function generate(language: Lang, key: string, step?: number) {
+async function generate(
+  language: Lang,
+  key: string,
+  id: string,
+  course: string,
+  step?: number,
+) {
   const response = await fetch("https://api.sarvam.ai/text-to-speech", {
     method: "POST",
     cache: "no-store",
@@ -14,13 +23,17 @@ async function generate(language: Lang, key: string, step?: number) {
     },
     body: JSON.stringify({
       text:
-        step !== undefined
-          ? lessons[language][step + 2]
-          : lessons[language]
-              .slice(1)
-              .join(". ")
-              .replaceAll("..", ".")
-              .replaceAll("।.", "।"),
+        course === "photo"
+          ? photo[language][2 + step! * 3]
+          : course === "guitar"
+            ? guitar[language].steps[step!][1]
+            : step !== undefined
+              ? lessons[language][step + 2]
+              : lessons[language]
+                  .slice(1)
+                  .join(". ")
+                  .replaceAll("..", ".")
+                  .replaceAll("।.", "।"),
       target_language_code: language,
       model: "bulbul:v4-flash",
       output_audio_codec: "wav",
@@ -37,25 +50,41 @@ async function generate(language: Lang, key: string, step?: number) {
   )
     throw 502;
   const blob = new Blob([new Uint8Array(bytes)], { type: "audio/wav" });
-  cache.set(language + ":" + step, blob);
+  cache.set(id, blob);
   return blob;
 }
 export async function POST(req: Request) {
+  if (limit(req, "speech", 65))
+    return Response.json(
+      { message: "Too many requests. Retry in a minute." },
+      { status: 429 },
+    );
   if (
     !req.headers.get("content-type")?.startsWith("application/json") ||
     Number(req.headers.get("content-length")) > 128
   )
     return error("Invalid request.", 400);
-  const { language, step } = (await req.json().catch(() => null)) ?? {};
+  const {
+    language,
+    step,
+    course = "chain",
+  } = (await req.json().catch(() => null)) ?? {};
+  if (course !== "chain" && course !== "guitar" && course !== "photo")
+    return error("Invalid course.", 400);
   if (
-    step !== undefined &&
-    (!Number.isInteger(step) || step < 0 || step >= lessons["en-IN"].length - 2)
+    (course !== "chain" || step !== undefined) &&
+    (!Number.isInteger(step) ||
+      step < 0 ||
+      step >=
+        (course === "guitar"
+          ? guitar["en-IN"].steps.length
+          : lessons["en-IN"].length - 2))
   )
     return error("Invalid step.", 400);
 
   if (typeof language !== "string" || !Object.hasOwn(lessons, language))
     return error("Choose a supported language.", 400);
-  const id = language + ":" + step;
+  const id = course + ":" + language + ":" + step;
   const lang = language as Lang;
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key)
@@ -65,7 +94,7 @@ export async function POST(req: Request) {
     );
   try {
     if (!cache.has(id) && !pending.has(id))
-      pending.set(id, generate(lang, key, step));
+      pending.set(id, generate(lang, key, id, course, step));
     return new Response(cache.get(id) ?? (await pending.get(id)), {
       headers: {
         "Content-Type": "audio/wav",
