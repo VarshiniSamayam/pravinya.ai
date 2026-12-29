@@ -1,88 +1,228 @@
-# Pravinya — Learn, Share, Grow
+# 🌸 Pravinya — Learn. Share. Grow.
 
-**Learn what you love. Teach what you know.**
+### Knowledge is the currency. Everyone is a learner. Everyone is a teacher.
 
-Use the palette on the homepage to preview six illustrated scenes with a neutral kitten, female character or male character. Opening a lesson updates the scene on this device. Signed-in learners can also change their character in their profile. The choice is saved in Supabase Auth user metadata and defaults to neutral. Guests save preferences locally. All illustrations are bundled WebP files. Run `node artwork-test.mjs` with Edge installed and the app running on port 3000 to check the illustrations.
+Pravinya is an AI-powered skill exchange and learning platform that brings together peer-to-peer knowledge sharing and multilingual AI-assisted learning.
 
-Pravinya is an illustrated multilingual learning studio for the Sarvam Year-End Hackathon. A beginner can learn a skill, ask Tara about the exact step on screen, practice it and look for someone who wants to trade lessons without money.
+Built for the **Sarvam AI Year-End Hackathon 2026**.
 
-![Pravinya guest home page](docs/home.png)
+🏆 **Track:** Learn a New Skill  
+👩‍💻 **Participation:** Solo  
+🇮🇳 **Vision:** Accessible skill development for everyone
 
-## What to try
+---
 
-1. **Learn** opens beginner crochet, acoustic guitar and phone photography. Choose English, తెలుగు, हिन्दी or தமிழ். The lesson text, guided speech and key navigation labels change language. Some menus, diagrams and community screens remain English.
-2. **Ask Tara** from a lesson. Ask why a loop is tight or which strings to fret. Type a follow-up or record up to 20 seconds, review the transcript and send. Listen, stop, replay, request a simpler explanation or translate a non-English reply. Home starts Tara in crochet.
-3. **Practice** checks loop count, chord identification and finger placement, or photographic composition. Each round starts at 100 and subtracts 10 per mistake. Finish to record the latest score. My Journey shows progress, achievement badges and consecutive study days in Indian Standard Time. Activity starts when a learner saves a step or result.
-4. **Skill Swap** uses opt-in profiles. List comma-separated skills, then join matching. A reciprocal match requires an intersection in both directions after lowercasing and trimming. Only the shared skills, display name, language and profile identifier are returned for matches. A recipient can accept or decline. A sender can cancel. Accepted pairs can message, set a shared session time or end the exchange. Refresh to see changes.
-5. **Collaborate** opens Project Hub. Signed-in learners discover projects by title and goal. Creating a project joins the creator. Members can leave, add and check tasks, and post updates. Contributions remain after leaving. Projects are open to all signed-in learners, so keep sensitive information out.
+## 💡 Why Pravinya?
 
-Guests can use lessons and Tara without an account. Guest progress lives in memory. Sign in to resume across visits and access the community. Screenshots use a guest session.
+Learning a new skill shouldn't depend on how much money you have or which language you speak.
 
-<img src="docs/tara.png" alt="Tara answering a spoken crochet question" width="290"> <img src="docs/lesson.png" alt="Telugu crochet lesson" width="490">
+Many people have valuable skills to share but face challenges such as:
 
-## Architecture
+- Expensive courses and mentorship.
+- Language barriers in online education.
+- Limited access to personalized learning.
+- Difficulty finding suitable learning partners.
+- Lack of motivation and consistent practice.
 
-Next.js App Router and TypeScript render the interface with Tailwind CSS, Framer Motion and Lucide. [Lesson](app/Lesson.tsx) drives step transitions, narration, progress and scoring. [Crochet](app/Chain.tsx), [guitar](app/Guitar.tsx) and [photography](app/Photo.tsx) supply original SVG illustrations and activities. Web Audio generates individual guitar strings and an isolated Em chord.
+Pravinya reimagines learning through a simple concept — **exchange knowledge instead of money.**
 
-Supabase Auth uses cookie-backed sessions and PKCE. [Proxy](proxy.ts) and the [member page](app/members/%5Barea%5D/page.tsx) verify users. PostgreSQL Row Level Security governs data access. Restricted functions handle reciprocal matches, exchange transitions and team display names. Personal progress is keyed by user and lesson ID. Chat exchanges and project updates use explicit refresh, without a persistent socket.
+---
 
-## Sarvam integration
+## ✨ What is Pravinya?
 
-The browser calls server-side routes. Only the server reads `SARVAM_API_KEY`.
+Pravinya combines skill bartering, structured learning, and multilingual AI assistance in one platform.
 
-| Product | How Pravinya uses it |
-| --- | --- |
-| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | `sarvam-105b` on `/v2/chat/completions` receives the course, active step, language, question and up to four previous turns. |
-| [Saaras](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | `saaras:v4` on `/speech-to-text` transcribes microphone clips converted to mono 16 kHz WAV in the browser. |
-| [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) | `bulbul:v4-flash` on `/text-to-speech` supplies WAV narration for fixed lesson steps and server-signed Tara responses. |
-| [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) | `mayura:v1` on `/translate` provides optional English translation and a fallback for incomplete Indic answers. |
+Imagine you know crochet but want to learn guitar. Somewhere, another person knows guitar but wants to learn crochet.
 
-[Lesson speech](app/api/speech/route.ts) accepts a language code, course and zero-based step. For example, `{"language":"te-IN","course":"guitar","step":4}` selects E minor. Omit course and step for full crochet narration. Identical clips share a per-process cache. [Tara](app/api/tara/route.ts) handles chat, transcription, translation and voice playback. Conversation history lives in the open dialog. Audio and questions are processed by Sarvam. Browser voice search is separate and depends on browser recognition support.
+Pravinya helps bring these learners together, allowing them to exchange their expertise while receiving AI-assisted learning support.
 
-Generated explanations and translations can be inaccurate. Use the illustrations to check exact finger placement. The per-worker request limits are not a shared production quota. Set deployment-wide limits and monitor Sarvam spending before promoting the site.
+No monetary exchange is required for skill bartering — just knowledge, curiosity, and a willingness to grow.
 
-## Setup
+---
 
-Use Node.js 24 and npm. Install with `npm ci`. Create an untracked `.env.local` in the project root with the following variable names. Set real values privately. Restart after changes.
+## 🚀 Key Features
 
-```dotenv
-SARVAM_API_KEY=
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-NEXT_PUBLIC_GOOGLE_ENABLED=false
+### 🤝 Skill Swap
+
+Discover potential learning partners based on the skills you can teach and the skills you want to learn.
+
+### 🤖 Meet Tara — Your AI Learning Companion
+
+Tara provides context-aware explanations, answers questions, and guides learners through their lessons using Sarvam AI.
+
+### 🗣️ Multilingual Voice Learning
+
+Interact with Tara through voice and receive spoken explanations in supported languages, making learning more natural and accessible.
+
+### 📚 Structured Learning
+
+Explore skill-based courses with step-by-step lessons, illustrations, and guided practice.
+
+### 🎮 Practice & Gamified Learning
+
+Reinforce learning through practice activities and challenges designed to make skill development more engaging.
+
+### 📈 Progress Tracking
+
+Track learning progress and continue developing skills at your own pace.
+
+### 👤 Personalized Experience
+
+Create a personal profile based on your interests, existing skills, and learning goals.
+
+### 🔐 Secure Authentication
+
+Create an account, sign in, and manage your personal learning experience using Supabase Authentication.
+
+---
+
+## ⚙️ How Does It Work?
+
+**1. Create your profile 👤**
+
+Register and select the skills you already know and the skills you want to learn.
+
+**2. Discover learning partners 🤝**
+
+Explore potential skill exchange opportunities based on complementary interests.
+
+**3. Start learning 📚**
+
+Choose a course and explore structured lessons at your own pace.
+
+**4. Learn with Tara 🤖**
+
+Ask questions using text or voice and receive contextual explanations in your preferred supported language.
+
+**5. Practice and improve 🎯**
+
+Apply your knowledge through learning activities and monitor your progress.
+
+**6. Share your knowledge 🌱**
+
+Help others develop skills while continuing your own learning journey.
+
+---
+
+## 🧠 Powered by Sarvam AI
+
+Sarvam AI is at the heart of Pravinya's multilingual learning experience.
+
+| Sarvam model | Integration |
+|---|---|
+| 🧠 Sarvam 105B (`sarvam-105b`) | Context-aware AI tutoring, lesson explanations and conversational guidance |
+| 🎙️ Saaras V4 (`saaras:v4`) | Speech-to-text transcription for voice-based questions |
+| 🔊 Bulbul V4 Flash (`bulbul:v4-flash`) | Multilingual spoken responses and lesson narration |
+| 🌐 Mayura V1 (`mayura:v1`) | Optional English translation and translation fallback for incomplete Indic responses |
+
+Tara combines these four capabilities to create an interactive learning experience that extends beyond traditional text-based AI chatbots.
+
+All Sarvam API requests are handled server-side to protect API credentials.
+
+---
+
+## 🛠️ How Pravinya Is Built
+
+Pravinya combines modern web technologies, cloud infrastructure, and Indian-language AI models.
+
+| Technology | Purpose |
+|---|---|
+| 💻 Web frontend | Interactive user interface and learning dashboard |
+| 🟢 Supabase | Authentication, database and user progress |
+| 🤖 Sarvam AI | AI tutoring, speech recognition, voice generation and translation |
+| ▲ Vercel | Cloud deployment and hosting |
+| 🐙 GitHub | Source code management and version control |
+| ⚡ OpenAI Codex | AI-assisted development, debugging and implementation |
+
+### System Architecture
+
+```mermaid
+flowchart TD
+    A[User] --> B[Pravinya Web App]
+    B --> C[Learning Dashboard]
+    B --> D[Skill Swap]
+    B --> E[Tara AI Companion]
+    B --> F[Supabase]
+    E --> G[Secure Server API]
+    G --> H[Sarvam 105B]
+    G --> I[Saaras V4]
+    G --> J[Bulbul V4 Flash]
+    G --> K[Mayura V1]
+    F --> L[Authentication and Learning Data]
 ```
 
-The Supabase publishable key is designed for browser access. Never substitute a service-role key. No database password or Google client secret belongs in the app.
+---
 
-In the Supabase SQL Editor, run each **missing** migration once, in order, from beginning to commit. An existing installation with profiles and lesson progress starts at 002. The files create objects and must not be reapplied blindly.
+## 🌍 Who Is Pravinya For?
 
-| Migration | Purpose |
-| --- | --- |
-| [001 Learning](supabase/migrations/202612260001_learning.sql) | Profiles and lesson progress |
-| [002 Swap](supabase/migrations/202612260002_swap.sql) | Opt-in, reciprocal matches, private requests, schedules and messages |
-| [003 Activity](supabase/migrations/202612260003_activity.sql) | Latest practice score and daily activity trigger |
-| [004 Projects](supabase/migrations/202612260004_projects.sql) | Project creation, membership, tasks and updates |
+- 🎓 Students who want to develop new skills.
+- 🎨 Hobbyists exploring creative interests.
+- 💻 Self-learners seeking personalized guidance.
+- 🧶 Individuals who want to share their talents.
+- 🗣️ Learners who prefer learning in their own language.
+- 💡 Anyone looking for affordable skill development.
 
-Enable email/password and confirmation in Supabase Auth. For development set the Site URL to `http://localhost:3000` and allow both `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/callback?reset=1`. Open confirmation and recovery links in the requesting browser. Keep Google disabled unless its provider is configured in Supabase.
+---
 
-Run `npm run dev -- --hostname localhost` and visit [Pravinya](http://localhost:3000). Microphone permission requires localhost or HTTPS.
+## 💎 What Makes Pravinya Different?
 
-## Verification
+Pravinya is not simply an online course platform or an AI chatbot.
 
-- `npm run build` compiles production code. Run `npm start` after the build.
-- `node policies.mjs` and `node community-test.mjs` exercise PostgreSQL permissions, owner isolation, reciprocal exchanges, scores and project membership in disposable PGlite databases. They create no hosted accounts or records.
-- With the server running on port 3000, `npm test` checks routes and `node tara-test.mjs` exercises the four Sarvam services. These calls may incur charges.
-- Edge tests include `node browser.mjs`, `node guitar-test.mjs`, `node photo-test.mjs`, `node tara-browser.mjs` and `node final-check.mjs`. The final test uses a virtual microphone with a known speech clip and refreshes guest screenshots. These tests also use live API credits.
-- Before demonstrating collaboration, use two consenting learners in different browser profiles. Verify a third user cannot access a private exchange. Do not use private messages in a recording.
+It brings together:
 
-## Vercel deployment
+- Knowledge exchange instead of monetary exchange.
+- Human-to-human learning alongside AI assistance.
+- Multilingual voice-based tutoring.
+- Structured lessons and guided practice.
+- A community-oriented approach to skill development.
 
-Push the reviewed source to the intended Git branch and import the repository into Vercel with the Next.js preset. Use the repository root, Node 24 and the default build command. Configure the four variables under Project Settings → Environment Variables, keeping the Sarvam key server-only. Redeploy when public variables change. Set the Supabase Site URL to the production HTTPS origin and add that exact origin with the two callback paths above. Verify sign-in, reset, reload, microphone permission and a short Telugu response on the deployed domain.
+The goal is to make learning more collaborative, inclusive, and accessible.
 
-## Demo route
+---
 
-Open Learn → Guitar → E minor. Switch to Telugu and play the narration. Ask Tara which strings to press, request a simpler explanation and play it. Identify Em, tap strings five and four at fret two and finish. Open My Journey. With configured member accounts, show a real exchange and a project task. Skip interactions without a consenting partner.
+## 🔮 Future Roadmap
 
-## Credits
+- Advanced reciprocal skill matching.
+- Interactive skill-specific games.
+- Live peer-to-peer learning sessions.
+- Collaborative projects and community challenges.
+- Expanded courses and regional language support.
+- Personalized learning recommendations.
+- Mobile application.
 
-[Craft Yarn Council crochet reference](https://media.craftyarncouncil.com/files/teach/D003_CYCCrochetLessonPlan_1.pdf#page=5) · [Fender E minor guide](https://www.fender.com/articles/chords/learn-how-to-play-e-minor-chord) · [Lucide license](docs/lucide-license.txt)
+---
+
+## 🔗 Project Links
+
+- 🌐 **Live Application:** [Pravinya.ai](https://pravinya-ai.vercel.app/)
+- 🎥 **Demo Video:** [Demo Link](https://drive.google.com/file/d/16vprRY2uCJYFcDSIo_Usuabq2aEijG1x/view?usp=sharing)
+- 💻 **Source Code:** [GitHub Repository](https://github.com/VarshiniSamayam/pravinya.ai)
+
+---
+
+## 👩‍💻 About the Developer
+
+**SS Himavarshini**
+
+B.Tech Computer Science Engineering Student
+
+Passionate about building AI-powered solutions that address real-world challenges and make technology more accessible.
+
+- [GitHub](https://github.com/VarshiniSamayam)
+- [LinkedIn](https://www.linkedin.com/in/himavarshini-samayam)
+
+---
+
+## ❤️ Acknowledgements
+
+Built with curiosity, creativity, and a belief in the power of shared knowledge.
+
+Special thanks to **Sarvam AI** for enabling multilingual AI experiences and providing the opportunity to build Pravinya through the Year-End Hackathon.
+
+---
+
+### 🌸 Pravinya
+
+**Learn a skill. Share a skill. Grow together.**
+
+*Because knowledge grows when it is shared.*
