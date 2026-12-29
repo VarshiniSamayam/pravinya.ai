@@ -27,6 +27,16 @@ import {
 import { lessons, type Lang } from "./data";
 
 import { client } from "./db";
+import { HeroArt } from "./HeroArt";
+import {
+  character,
+  guestAvatarKey,
+  readScene,
+  remember,
+  sceneFor,
+  type Scene,
+  type Character,
+} from "./artwork";
 import { Tara } from "./Tara";
 import { Chain } from "./Chain";
 import { Guitar } from "./Guitar";
@@ -104,6 +114,8 @@ const links = [
 ];
 
 export default function Home() {
+  const [scene, setScene] = useState<Scene>("crochet");
+  const [avatar, setAvatar] = useState<Character>("neutral");
   const [days, setDays] = useState<string[]>([]),
     [scores, score] = useState<Record<string, number>>({}),
     [stats, enable] = useState(false);
@@ -123,6 +135,12 @@ export default function Home() {
     }),
     [ready, loaded] = useState(false),
     [notice, note] = useState("");
+  useEffect(() => {
+    if (!ready || !lesson) return;
+    const current = sceneFor(lesson);
+    setScene(current);
+    remember(uid, current);
+  }, [lesson, ready, uid]);
   const active = lesson ?? "chain";
   const CoursePlayer =
     active === "chain" ? Chain : active === "photo" ? Photo : Guitar;
@@ -130,7 +148,16 @@ export default function Home() {
   const writes = useRef(Promise.resolve());
   useEffect(() => {
     const db = client();
+    function guestArt() {
+      setScene(readScene("", "crochet"));
+      try {
+        setAvatar(character(localStorage.getItem(guestAvatarKey)));
+      } catch {
+        setAvatar("neutral");
+      }
+    }
     if (!db) {
+      guestArt();
       loaded(true);
       return;
     }
@@ -145,11 +172,15 @@ export default function Home() {
       const {
         data: { user: u },
       } = await db.auth.getUser();
-      if (!u || !live) return;
+      if (!live) return;
+      if (!u) {
+        guestArt();
+        return;
+      }
       const [profile, progress] = await Promise.all([
         db
           .from("profiles")
-          .select("language,display_name")
+          .select("language,display_name,learn")
           .eq("user_id", u.id)
           .maybeSingle(),
         db
@@ -168,6 +199,15 @@ export default function Home() {
         return;
       }
       user(u.id);
+      setAvatar(character(u.user_metadata?.pravinya_avatar));
+      const started =
+        progress.data?.filter((p) => !p.completed && p.step > 0) ?? [];
+      setScene(
+        readScene(
+          u.id,
+          started.length === 1 ? started[0].lesson_id : profile.data.learn,
+        ),
+      );
       identify(profile.data.display_name);
       set(profile.data.language);
       score(
@@ -399,7 +439,7 @@ export default function Home() {
               aria-label="Profile"
               onClick={() => go("Profile")}
             >
-              <img src="/8.webp" alt="" />
+              <img src={`/stories/avatar-${avatar}.webp`} alt="" />
             </button>
           </div>
         </div>
@@ -446,10 +486,15 @@ export default function Home() {
         ) : (
           <>
             <section className="hero">
-              <img
-                className="art"
-                src="/hero.webp"
-                alt="A learner crocheting beside a sleepy kitten"
+              <HeroArt
+                uid={uid}
+                ready={ready}
+                scene={scene}
+                avatar={avatar}
+                onSave={(s, c) => {
+                  setScene(s);
+                  setAvatar(c);
+                }}
               />
               <div className="intro">
                 <h1>

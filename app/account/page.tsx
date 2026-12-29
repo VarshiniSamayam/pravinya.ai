@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { CharacterPicker, saveAvatar } from "../HeroArt";
+import { character, type Character } from "../artwork";
 import { client } from "../db";
 import { lessons } from "../data";
 const modes = [
@@ -10,6 +12,8 @@ const modes = [
   "My profile",
 ];
 export default function Account() {
+  const [avatar, choose] = useState<Character>("neutral");
+  const [original, stored] = useState<Character>("neutral");
   const [mode, set] = useState(0),
     [uid, user] = useState(""),
     [message, note] = useState(""),
@@ -33,6 +37,9 @@ export default function Account() {
       } = await db.auth.getUser();
       if (!u) return;
       user(u.id);
+      const preference = character(u.user_metadata?.pravinya_avatar);
+      choose(preference);
+      stored(preference);
       if (q.has("reset")) {
         set(3);
         return;
@@ -80,6 +87,16 @@ export default function Account() {
           .from("profiles")
           .upsert({ ...profile, user_id: uid });
         if (error) throw error;
+        if (avatar !== original) {
+          try {
+            await saveAvatar(avatar);
+            stored(avatar);
+          } catch {
+            throw Error(
+              "Profile saved, but the character selection could not be saved. Please retry.",
+            );
+          }
+        }
         localStorage.language = profile.language;
         location.assign("/");
         return;
@@ -122,7 +139,12 @@ export default function Account() {
     <main className="lesson wrap account">
       <a href="/">← Pravinya</a>
       <article>
-        <img src="/8.webp" width="74" alt="" />
+        <img
+          className="rounded-full"
+          src={`/stories/avatar-${avatar}.webp`}
+          width="74"
+          alt=""
+        />
         <h1>{modes[mode]}</h1>
         {!db && (
           <p role="alert">
@@ -177,6 +199,7 @@ export default function Account() {
                   ))}
                 </select>
               </label>
+              <CharacterPicker value={avatar} change={choose} />
               <label>
                 Skills I can teach
                 <input

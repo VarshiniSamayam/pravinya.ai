@@ -1,0 +1,134 @@
+.hero .art,
+.storyPreview {
+  isolation: isolate;
+  overflow: hidden;
+  mask-image: none;
+}
+.hero .art img,
+.storyPreview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+.artButton {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #fffdf5ed;
+  color: #59308f;
+  border: 1px solid #d8caee;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #6534a21c;
+}
+.artButton:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+.storyDialog {
+  width: min(450px, 94vw);
+  max-height: 92dvh;
+  padding: 22px;
+}
+.storyDialog h3 {
+  margin: 0 0 14px;
+}
+.storyDialog p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+.storyPreview {
+  position: relative;
+  height: clamp(116px, 23vh, 220px);
+  border-radius: 18px;
+  background: #ece4ff;
+}
+.characters,
+.sceneChoices {
+  min-width: 0;
+  margin: 10px 0;
+}
+.characters legend,
+.sceneChoices legend {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.characters > div,
+.sceneChoices > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.characters button,
+.sceneChoices button {
+  border-radius: 14px;
+  border: 1px solid #dfd5e8;
+  padding: 8px 2px;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 3px;
+  line-height: 1.4;
+  min-height: 40px;
+}
+.characters img {
+  height: 52px;
+  object-fit: contain;
+  max-width: 96%;
+  border-radius: 8px;
+}
+.characters button[aria-pressed="true"],
+.sceneChoices button[aria-pressed="true"] {
+  background: #eee6ff;
+  box-shadow: inset 0 0 0 1px #6535a4;
+  border-color: #6535a4;
+  color: #542895;
+}
+@media (max-width: 480px) {
+  .storyDialog {
+    padding: 16px;
+  }
+  .sceneChoices > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero .art {
+    height: clamp(172px, 59vw, 235px);
+  }
+  .artButton {
+    bottom: 6px;
+    right: 8px;
+  }
+  .characters img {
+    height: 44px;
+  }
+}
+@media (max-height: 700px) {
+  .storyPreview {
+    height: 14dvh;
+  }
+  .storyDialog p,
+  .storyDialog h3 {
+    margin: 6px 0;
+  }
+  .storyDialog .characters img {
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .artButton:hover {
+    transform: none;
+  }
+}

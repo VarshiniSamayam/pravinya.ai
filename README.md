@@ -2,6 +2,8 @@
 
 **Learn what you love. Teach what you know.**
 
+Use the palette on the homepage to preview six illustrated scenes with a neutral kitten, female character or male character. Opening a lesson updates the scene on this device. Signed-in learners can also change their character in their profile. The choice is saved in Supabase Auth user metadata and defaults to neutral. Guests save preferences locally. All illustrations are bundled WebP files. Run `node artwork-test.mjs` with Edge installed and the app running on port 3000 to check the illustrations.
+
 Pravinya is an illustrated multilingual learning studio for the Sarvam Year-End Hackathon. A beginner can learn a skill, ask Tara about the exact step on screen, practice it and look for someone who wants to trade lessons without money.
 
 ![Pravinya guest home page](docs/home.png)
